@@ -609,20 +609,40 @@ function resistanceActivity(actor) {
   return null;
 }
 
-/** Ключ настройки режима бросков Foundry, если он есть (в V14 мог измениться — тогда переключатель скрыт). */
-function rollModeSettingKey() {
-  return game.settings.settings.has("core.rollMode") ? "rollMode" : null;
+/**
+ * Режим сообщений Foundry, который переключает кнопка «Броски всем / ГМу».
+ * В V14 режим бросков живёт в настройке core.messageMode, значения — ключи CONFIG.ChatMessage.modes
+ * (dnd5e 6.1.1: BasicRoll.getMessageMode() читает core.messageMode, «ic» считает открытым броском).
+ * Старая core.rollMode в V14 осталась, но на броски не влияет — ею пользуемся, только если messageMode нет.
+ * null — переключатель не показываем.
+ */
+function visibilitySetting() {
+  const modes = CONFIG.ChatMessage?.modes;
+  if (game.settings.settings.has("core.messageMode") && modes) {
+    const keys = Object.keys(modes);
+    const label = (k) => String(modes[k]?.label ?? "");
+    const pub = keys.find((k) => k === "public") ?? keys.find((k) => /public/i.test(k + label(k)));
+    const gm = keys.find((k) => ["gm", "gmroll", "private"].includes(k))
+      ?? keys.find((k) => /gm|private/i.test(k + label(k)));
+    if (pub && gm) return { key: "messageMode", public: pub, gm, open: [pub, "ic"] };
+    console.warn("HUD Хвора | не нашёл режимы «всем» и «ГМу» в CONFIG.ChatMessage.modes:", keys);
+    return null;
+  }
+  if (game.settings.settings.has("core.rollMode")) {
+    const m = CONST.DICE_ROLL_MODES ?? { PUBLIC: "publicroll", PRIVATE: "gmroll" };
+    return { key: "rollMode", public: m.PUBLIC, gm: m.PRIVATE, open: [m.PUBLIC] };
+  }
+  return null;
 }
 
-/** Переключатель «Открыто / Скрыто» для ГМа: публичные броски или только ГМу. */
+/** Переключатель «Броски всем / ГМу» для ГМа: открытые броски или только ГМу. */
 function visibilityModes() {
-  const key = rollModeSettingKey();
-  if (!game.user.isGM || !key) return null;
-  const modes = CONST.DICE_ROLL_MODES ?? { PUBLIC: "publicroll", PRIVATE: "gmroll" };
-  const open = game.settings.get("core", key) === modes.PUBLIC;
+  const setting = visibilitySetting();
+  if (!game.user.isGM || !setting) return null;
+  const open = setting.open.includes(game.settings.get("core", setting.key));
   return open
-    ? { open: true, next: modes.PRIVATE, label: "Броски всем", hint: "Броски видят все. Клик — видит только ГМ" }
-    : { open: false, next: modes.PUBLIC, label: "Броски ГМу", hint: "Броски видит только ГМ. Клик — видят все" };
+    ? { open: true, next: setting.gm, label: "Броски всем", hint: "Броски видят все. Клик — видит только ГМ" }
+    : { open: false, next: setting.public, label: "Броски ГМу", hint: "Броски видит только ГМ. Клик — видят все" };
 }
 
 /* ---------- Экономия действий ---------- */
@@ -1384,9 +1404,9 @@ class KhvorHud extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** «Открыто / Скрыто» (только ГМ): режим бросков Foundry. */
   static async #setVisibility(event, target) {
-    const key = rollModeSettingKey();
-    if (!game.user.isGM || !key) return;
-    await game.settings.set("core", key, target.dataset.next);
+    const setting = visibilitySetting();
+    if (!game.user.isGM || !setting) return;
+    await game.settings.set("core", setting.key, target.dataset.next);
     this.render();
   }
 
