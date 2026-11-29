@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 96">
+<defs>
+<linearGradient id="i" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#64626e"/><stop offset=".5" stop-color="#34323b"/><stop offset="1" stop-color="#141317"/></linearGradient>
+<radialGradient id="f" cx=".5" cy=".4" r=".65"><stop offset="0" stop-color="#27242d"/><stop offset="1" stop-color="#09080b"/></radialGradient>
+<radialGradient id="g" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#ffb3b9"/><stop offset=".35" stop-color="#e0384a"/><stop offset="1" stop-color="#5a0a14"/></radialGradient>
+</defs>
+<polygon points="42.0,2.0 82.0,48.0 42.0,94.0 2.0,48.0" fill="#000"/>
+<polygon points="42.0,4.3 80.0,48.0 42.0,91.7 4.0,48.0" fill="url(#i)"/>
+<polygon points="42.0,12.7 72.7,48.0 42.0,83.3 11.3,48.0" fill="url(#f)"/>
+<polygon points="42.0,16.5 69.4,48.0 42.0,79.5 14.6,48.0" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="2"/>
+<polygon points="42.0,3.0 44.5,5.5 42.0,8.0 39.5,5.5" fill="#9a97a4" stroke="#0a090c" stroke-width="1"/>
+<polygon points="78.5,45.5 81.0,48.0 78.5,50.5 76.0,48.0" fill="#9a97a4" stroke="#0a090c" stroke-width="1"/>
+<polygon points="42.0,88.0 44.5,90.5 42.0,93.0 39.5,90.5" fill="#9a97a4" stroke="#0a090c" stroke-width="1"/>
+<polygon points="5.5,45.5 8.0,48.0 5.5,50.5 3.0,48.0" fill="#9a97a4" stroke="#0a090c" stroke-width="1"/>
+</svg>

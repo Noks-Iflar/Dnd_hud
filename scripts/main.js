@@ -1754,6 +1754,18 @@ Hooks.once("init", () => {
     onChange: (value) => document.body.classList.toggle("khvor-hide-chat-input", value)
   });
 
+  // Тема Хвора для листов Tidy 5e (styles/sheet.css): включается классом на body, у каждого игрока своя.
+  game.settings.register(MODULE_ID, "sheetTheme", {
+    name: "KHVOR.Settings.sheetTheme.name",
+    hint: "KHVOR.Settings.sheetTheme.hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: (value) => document.body.classList.toggle("khvor-sheet-theme", value)
+  });
+  document.body.classList.toggle("khvor-sheet-theme", game.settings.get(MODULE_ID, "sheetTheme"));
+
   // Горячие клавиши 1–0: плитки текущей страницы HUD. Приоритет выше обычного, поэтому, пока HUD открыт
   // и плитка с этой цифрой есть, макрос с той же клавиши не запускается; иначе клавиша уходит Foundry.
   const KEYS = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0"];
