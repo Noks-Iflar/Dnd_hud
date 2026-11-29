@@ -515,6 +515,32 @@ function effectsRow(actor) {
   };
 }
 
+/* ---------- Правка ПЗ (двойной клик по сфере) ---------- */
+
+/**
+ * Ввод в сфере: «-7» — урон (сначала списываются временные ПЗ), «+5» — лечение (не выше максимума),
+ * «30» — точное значение. Поля dnd5e: attributes.hp.value / temp / effectiveMax (max + временный максимум).
+ */
+async function applyHpChange(actor, text) {
+  const m = String(text ?? "").trim().replace(/[−–—]/g, "-").match(/^([+-]?)\s*(\d+)$/);
+  const hp = actor?.system?.attributes?.hp;
+  if (!m || !hp || !actor.isOwner) return;
+  const n = Number(m[2]);
+  const max = Number(hp.effectiveMax ?? hp.max) || 0;
+  const cap = (v) => Math.max(0, max > 0 ? Math.min(v, max) : v);
+  const value = Number(hp.value) || 0;
+  if (m[1] === "+") return actor.update({ "system.attributes.hp.value": cap(value + n) });
+  if (m[1] === "-") {
+    const temp = Number(hp.temp) || 0;
+    const fromTemp = Math.min(temp, n);
+    return actor.update({
+      "system.attributes.hp.temp": temp - fromTemp,
+      "system.attributes.hp.value": Math.max(0, value - (n - fromTemp))
+    });
+  }
+  return actor.update({ "system.attributes.hp.value": cap(n) });
+}
+
 /* ---------- Чувства (строка в левой панели) ---------- */
 
 /** Короткие подписи чувств dnd5e; полные названия берём из CONFIG.DND5E.senses (переводит модуль локализации). */
@@ -965,6 +991,7 @@ class KhvorHud extends HandlebarsApplicationMixin(ApplicationV2) {
 
     this.#bindTooltips();
     this.#bindContextMenus();
+    this.#bindHpEditor();
     this.#belowChatPopups();
     this.#alignHeights();
     this.#fitColumns(context);
@@ -1026,6 +1053,51 @@ class KhvorHud extends HandlebarsApplicationMixin(ApplicationV2) {
       if (effect) await effect.update({ disabled: !effect.disabled });
     });
     on(".kh-death", () => actor.update({ "system.attributes.death.success": 0, "system.attributes.death.failure": 0 }));
+  }
+
+  /** Идёт ввод ПЗ в сфере: перерисовка откладывается, иначе поле ввода пропадёт посреди набора. */
+  editingHp = false;
+
+  /** Двойной клик по сфере — поле ввода ПЗ (владелец и ГМ). Enter — применить, Esc или клик мимо — отмена. */
+  #bindHpEditor() {
+    const orb = this.element.querySelector(".kh-orb");
+    if (!orb || !this.actor?.isOwner || !this.actor.system?.attributes?.hp) return;
+    orb.addEventListener("dblclick", (event) => {
+      if (event.target.closest(".kh-death, .kh-hp-edit")) return;
+      this.#openHpEditor(orb);
+    });
+  }
+
+  #openHpEditor(orb) {
+    if (orb.querySelector(".kh-hp-edit")) return;
+    const actor = this.actor;
+    const input = document.createElement("input");
+    input.type = "text";
+    input.inputMode = "numeric";
+    input.className = "kh-hp-edit";
+    input.placeholder = "−5 +5 30";
+    input.setAttribute("aria-label", "Изменить ПЗ: −5 — урон, +5 — лечение, 30 — точное значение");
+    input.dataset.tooltip = "−5 — урон (сначала временные ПЗ), +5 — лечение, 30 — точное значение. Enter — применить, Esc — отмена";
+    orb.append(input);
+    this.editingHp = true;
+    input.focus();
+
+    let closed = false;
+    const close = async (apply) => {
+      if (closed) return;
+      closed = true;
+      const text = input.value;
+      input.remove();
+      this.editingHp = false;
+      if (apply) await applyHpChange(actor, text);
+      this.render({ force: true }); // перерисовки, отложенные на время ввода
+    };
+    input.addEventListener("keydown", (event) => {
+      event.stopPropagation(); // цифры не должны запускать плитки 1–0 и макросы
+      if (event.key === "Enter") { event.preventDefault(); close(true); }
+      else if (event.key === "Escape") { event.preventDefault(); close(false); }
+    });
+    input.addEventListener("blur", () => close(false));
   }
 
   /** Подгонка числа столбцов: cols — найденное значение, tries — защита от бесконечной перерисовки. */
@@ -1405,6 +1477,51 @@ class KhvorHud extends HandlebarsApplicationMixin(ApplicationV2) {
  * текущий ход крупнее с красным свечением, союзники синие, враги красные, полоска ПЗ
  * (у врагов — только ГМу). Клик — камера на токен (свой токен ещё и выделяется).
  */
+/**
+ * Оценка здоровья из модуля Health Estimate («Ранен», «При смерти») для тех, чьи ПЗ игроку не видны.
+ * Правила показа — как у самого модуля (исходники healthEstimate 36.2.3, HealthEstimate#_handleOverlay):
+ * выключен показ, скрытая оценка, «только ГМу / только игрокам», «только PC / только NPC». null — не показывать.
+ */
+function healthEstimate(combatant) {
+  const he = game.healthEstimate;
+  const token = combatant.token?.object;
+  if (typeof he?.getEstimation !== "function" || !token?.actor) return null;
+  try {
+    const s = he.settings ?? {};
+    const isGM = game.user.isGM;
+    const pc = token.actor.hasPlayerOwner;
+    if (s.display === "disabled") return null;
+    if (!isGM && he.hideEstimate?.(token)) return null;
+    if ((s.showDescription === 1 && !isGM) || (s.showDescription === 2 && isGM)) return null;
+    if ((s.showDescriptionTokenType === 1 && !pc) || (s.showDescriptionTokenType === 2 && pc)) return null;
+    if (he.provider?.filteredTypes?.includes(token.actor.type) || he.provider?.breakCondition?.(token)) return null;
+    const { desc, color } = he.getEstimation(token);
+    return desc ? { desc, color: color || "" } : null;
+  } catch (err) {
+    console.warn("HUD Хвора | Health Estimate:", err);
+    return null;
+  }
+}
+
+/**
+ * Кто ходит следующим: по кругу после текущего, без побеждённых (если в настройках боя их пропускают).
+ * Скрытых участников игрокам не отмечаем — иначе отметка выдаст, что они есть.
+ */
+function nextCombatantId(combat) {
+  const turns = combat.turns ?? [];
+  const current = combat.combatant;
+  if (!turns.length || !current) return null;
+  const skipDefeated = game.combats?.settings?.skipDefeated ?? true;
+  const start = turns.indexOf(current);
+  for (let i = 1; i < turns.length; i++) {
+    const c = turns[(start + i) % turns.length];
+    if (skipDefeated && c.isDefeated) continue;
+    if (c.hidden && !game.user.isGM) continue;
+    return c.id;
+  }
+  return null;
+}
+
 class KhvorInitiative extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "khvor-initiative",
@@ -1422,6 +1539,7 @@ class KhvorInitiative extends HandlebarsApplicationMixin(ApplicationV2) {
     const combat = game.combat;
     if (!combat?.started || !game.settings.get(MODULE_ID, "showInitiative")) return { show: false };
     const F = CONST.TOKEN_DISPOSITIONS;
+    const nextId = nextCombatantId(combat);
     const list = [];
     for (const c of combat.turns) {
       if (c.hidden && !game.user.isGM) continue; // скрытых участников игроки не видят
@@ -1430,17 +1548,21 @@ class KhvorInitiative extends HandlebarsApplicationMixin(ApplicationV2) {
       const side = disposition === F.FRIENDLY ? "is-ally" : disposition === F.HOSTILE ? "is-enemy" : "is-neutral";
       const hp = actor?.system?.attributes?.hp;
       const max = hp?.effectiveMax ?? hp?.max ?? 0;
+      // ПЗ врагов и нейтралов видит только ГМ; своих и союзников — все.
+      const showHp = game.user.isGM || disposition === F.FRIENDLY || actor?.isOwner;
       list.push({
         id: c.id,
         name: c.name,
         img: actor?.img || c.img,
         initiative: Number.isFinite(c.initiative) ? c.initiative : null,
         current: c.id === combat.combatant?.id,
+        next: c.id === nextId,
         defeated: c.isDefeated,
         hidden: c.hidden,
         side,
-        // ПЗ врагов и нейтралов видит только ГМ; своих и союзников — все.
-        showHp: game.user.isGM || disposition === F.FRIENDLY || actor?.isOwner,
+        showHp,
+        // Вместо скрытых ПЗ — оценка Health Estimate, если модуль включён и разрешает её показывать.
+        estimate: showHp ? null : healthEstimate(c),
         hp: max > 0 ? Math.round(Math.clamp((hp.value ?? 0) / max, 0, 1) * 100) : 0
       });
     }
@@ -1666,6 +1788,7 @@ Hooks.once("ready", () => {
 
   // Перерисовка не чаще раза в 50 мс, даже если событий много подряд.
   const refresh = foundry.utils.debounce(async () => {
+    if (hud.editingHp) return; // идёт ввод ПЗ; после него HUD перерисуется сам
     await hud.render({ force: true });
     // Открытая панель навыков следует за актёром HUD; нет актёра — закрывается.
     if (skills.rendered) {

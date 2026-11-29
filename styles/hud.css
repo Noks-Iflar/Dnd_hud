@@ -223,6 +223,28 @@ body.khvor-hud-active.khvor-hide-players #players { display: none; }
   mask: radial-gradient(circle closest-side, transparent 0 77%, #000 78%);
   pointer-events: none;
 }
+/* Поле ввода ПЗ по двойному клику на сфере */
+#khvor-hud .kh-hp-edit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: 74px;
+  height: 32px;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  padding: 0 6px;
+  border: 1px solid var(--kh-blood);
+  border-radius: 4px;
+  background: rgba(12, 11, 14, 0.92);
+  color: var(--kh-text);
+  font-family: var(--kh-serif);
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: auto;
+}
+#khvor-hud .kh-hp-edit::placeholder { font-size: 13px; color: var(--kh-muted); }
 .kh-orb-text {
   position: absolute;
   inset: 0;
@@ -821,6 +843,34 @@ body.khvor-hud-active.khvor-hide-players #players { display: none; }
   background: var(--kh-blood);
   box-shadow: 0 0 0 1px #000, 0 0 6px var(--kh-blood);
 }
+/* Ходит следующим: пустой ромб сверху (у текущего — залитый) */
+.kh-init.is-next::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  transform: translateX(-50%) rotate(45deg);
+  background: #0c0b0e;
+  box-shadow: 0 0 0 1px #000, inset 0 0 0 2px var(--kh-blood);
+}
+/* Оценка Health Estimate вместо скрытых ПЗ: полоска цвета оценки и подпись под ней */
+.kh-init-hp.is-estimate i { width: 100%; background: var(--kh-est, var(--kh-muted)); }
+.kh-init-est {
+  display: block;
+  max-width: 64px;
+  font-size: 10px;
+  line-height: 1.1;
+  color: var(--kh-est, var(--kh-muted));
+  text-align: center;
+  text-shadow: 0 1px 2px #000, 0 0 2px #000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kh-init.is-current .kh-init-est { max-width: 79px; }
 .kh-init.is-defeated { opacity: 0.4; filter: grayscale(1); }
 .kh-init.is-hidden { opacity: 0.55; }
 

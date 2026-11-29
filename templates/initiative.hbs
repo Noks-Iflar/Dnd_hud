@@ -4,12 +4,18 @@
   <ol class="kh-init-list">
     {{#each list}}
     <li>
-      <button type="button" class="kh-init {{side}} {{#if current}}is-current{{/if}} {{#if defeated}}is-defeated{{/if}} {{#if hidden}}is-hidden{{/if}}" data-action="focusCombatant" data-id="{{id}}" data-tooltip="{{name}}{{#if initiative}} · инициатива {{initiative}}{{/if}}" aria-label="{{name}}{{#if current}} — сейчас ходит{{/if}}">
+      <button type="button" class="kh-init {{side}} {{#if current}}is-current{{/if}} {{#if next}}is-next{{/if}} {{#if defeated}}is-defeated{{/if}} {{#if hidden}}is-hidden{{/if}}" data-action="focusCombatant" data-id="{{id}}" data-tooltip="{{name}}{{#if initiative}} · инициатива {{initiative}}{{/if}}{{#if next}} · ходит следующим{{/if}}{{#if estimate}} · {{estimate.desc}}{{/if}}" aria-label="{{name}}{{#if current}} — сейчас ходит{{/if}}{{#if next}} — ходит следующим{{/if}}{{#if estimate}}, {{estimate.desc}}{{/if}}">
         <span class="kh-init-portrait">
           <img src="{{img}}" alt="">
           <span class="kh-init-frame"></span>
         </span>
+        {{#if estimate}}
+        {{!-- ПЗ скрыты: полоска цвета оценки Health Estimate и подпись («Ранен») --}}
+        <span class="kh-init-hp is-estimate" style="--kh-est: {{estimate.color}}"><i></i></span>
+        <span class="kh-init-est" style="--kh-est: {{estimate.color}}">{{estimate.desc}}</span>
+        {{else}}
         <span class="kh-init-hp {{#unless showHp}}is-unknown{{/unless}}"><i style="width: {{hp}}%"></i></span>
+        {{/if}}
       </button>
     </li>
     {{/each}}
