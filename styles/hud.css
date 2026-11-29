@@ -1127,16 +1127,6 @@ body.khvor-hud-active.khvor-hide-players #players { display: none; }
   pointer-events: none;
 }
 
-/* Вне боя HUD свёрнут: видны портрет и сфера, панели невидимы (но место занимают — ширина не скачет).
-   Наведение на портрет или сферу раскрывает всё; ряд эффектов виден и в свёрнутом виде. */
-.kh-root.is-collapsed:not(:hover) .kh-panel,
-.kh-root.is-collapsed:not(:hover) .kh-center,
-.kh-root.is-collapsed:not(:hover) .kh-right {
-  visibility: hidden;
-  pointer-events: none;
-}
-.kh-root.is-collapsed:not(:hover) .kh-effects { visibility: visible; pointer-events: auto; }
-
 /* Стрелка-переключатель: железный язычок справа от HUD. Скрытый HUD — только портрет и сфера,
    панели убраны совсем (не по наведению), стрелка встаёт рядом со сферой. */
 .kh-fold {
@@ -1166,8 +1156,6 @@ body.khvor-hud-active.khvor-hide-players #players { display: none; }
   display: none;
 }
 .kh-root.is-folded .kh-fold { margin-left: 26px; } /* у сферы отрицательный отступ справа — не наезжать на оправу */
-/* Вне боя HUD свёрнут по наведению: стрелка появляется вместе с панелями, а не висит одна справа */
-.kh-root.is-collapsed:not(:hover) .kh-fold { visibility: hidden; }
 
 /* Поле ввода чата над сценой (когда открыта не вкладка «Чат») прячется, пока открыт HUD */
 /* Всплывающие сообщения чата поверх HUD (если у #interface нет своего z-index — см. #belowChatPopups) */

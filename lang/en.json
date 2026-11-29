@@ -15,7 +15,7 @@
       },
       "collapseOutOfCombat": {
         "name": "Collapse the HUD out of combat",
-        "hint": "Out of combat only the portrait and the health orb are shown; the rest expands on mouse hover. In combat the HUD is always expanded."
+        "hint": "Out of combat the HUD is folded to the portrait and the health orb, in combat it is expanded. The arrow on the right opens or folds it at any time, until combat starts or ends."
       },
       "hideChatInput": {
         "name": "Hide the floating chat input",
