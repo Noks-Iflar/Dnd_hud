@@ -72,7 +72,8 @@ fonts/                 локальные шрифты и их лицензии
 .github/workflows/release.yml  релиз vX.Y.Z (module.zip + module.json) при смене версии в main
 styles/hud.css         стили; все классы с префиксом kh-
 styles/sheet.css       тема Хвора для листов Tidy 5e (вид Quadrone)
-assets/sheet/          значки листа: ромбы характеристик, уровня, инициативы, звезда вдохновения (пока SVG-заглушки)
+assets/sheet/          картинки темы листа: шапка, ромбы характеристик и уровня, звезда, разделитель, монеты
+tools/cut_sheet.py     нарезка картинок Gemini для темы листа (белый фон → прозрачность, тёмная заливка дыр)
 assets/                нарезанная графика (PNG с прозрачностью) и manifest.json
 docs/                  PNG-макеты HUD (игрок и ГМ)
 tools/cut.py           нарезка листов Gemini на отдельные PNG (Python + Pillow + numpy + scipy)
@@ -178,15 +179,18 @@ v0.4.0–0.4.1 — идеи из чужих HUD и правки раскладк
 - Двойной клик по сфере (владелец и ГМ) — поле ввода ПЗ (`#bindHpEditor()`, `applyHpChange()`): «-7» урон, сначала из временных ПЗ; «+5» лечение до `effectiveMax`; «30» — точное значение. Enter — применить, Esc или клик мимо — отмена. Пока поле открыто, перерисовка HUD откладывается (`hud.editingHp`), клавиши не уходят в Foundry (горячие клавиши 1–0).
 - Поле ввода чата над сценой (V14: в `#chat-notifications` лежат `#chat-message`, `.dice-tray`, `#chat-controls`, когда открыта не вкладка чата) прячется при открытом HUD — класс `khvor-hide-chat-input` на body, настройка `hideChatInput`. Всплывающие сообщения (`.overflow`) и форма во вкладке «Чат» не трогаются.
 
-## Тема листа Tidy 5e (v0.5.0, шаг 1)
+## Тема листа Tidy 5e (v0.5.0)
 
 - Tidy 15.0.1, вид «Quadrone»: корень окна `.tidy5e-sheet.sheet.actor.<тип>.quadrone` (`character`, `npc`…), у предметов тоже `.quadrone`. Исходники смотрели по тегу `v15.0.1`, собранный CSS — `main.css` из `module.zip` релиза.
 - Вид Tidy держится на переменных `--t5e-*` (`src/css/variables.css`: шрифты, палитра, карточки, поля, таблицы, ПЗ, ноша, цвета магии) и на картинках-значках в переменных на `.sheet-header`: `--t5e-ability-image` / `-proficient-image` (контейнер 1 : 1.125), `--t5e-score-image` (+ `-hover`, `-proficient-image`, `-proficient-image-hover`, 1.75×2rem), `--t5e-initiative-image` (3.25×3.75rem), `--t5e-level-image` (4.75rem), `--t5e-inspiration-image-single/-stacked`; щит КБ — `--t5e-shield-image` прямо на `.shield`. Везде `background-size: contain`, поэтому картинки меняются без правки разметки.
 - Фон листа — `--t5e-sheet-background` (у Tidy это цвет акцента), баннер шапки — `::before` окна (`--t5e-sheet-header-bg` / `--t5e-background-image`, у Tidy серый, полупрозрачный, `mix-blend-mode: luminosity`), тело листа — `--t5e-actor-body-background-image` (у Tidy текстура denim). Тёмная тема Tidy переопределяет переменные на `.theme-dark` (окно и вложенные блоки, например `.actor-vitals.theme-dark`), поэтому наши переменные стоят и на окне, и на вложенных `.theme-dark/.theme-light`.
 - Вес селектора: `body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme)` — `:is()` берёт вес id, поэтому правило сильнее стилей Tidy (в собранном `main.css` 15.0.1 слоёв `@layer` нет) и цвета темы, который Tidy вставляет `@layer modules { #<id окна> {…} }`. Сам id ни у кого не стоит.
 - Настройка `sheetTheme` (клиентская, по умолчанию да) — класс `khvor-sheet-theme` на body.
-- Шаг 1: палитра HUD (кровь вместо акцента, железо вместо золота, тёмные карточки и поля, ПЗ кровью, ноша, цвета магии как в HUD), шрифты HUD, тёмный фон листа, баннер шапки приглушён и уходит в темноту, ромбы вместо шестиугольников (SVG-заглушки `assets/sheet/*.svg`), щит КБ из HUD, вкладки капителью с кровавой чертой.
-- Дальше: снимок разметки листа от Нокса (`outerHTML` окна) → превью с `main.css` Tidy и нашей темой в Playwright → рамки панелей, шапка с артом, сфера ПЗ.
+- Сделано: палитра HUD (кровь вместо акцента, железо вместо золота, тёмные карточки и поля, ПЗ кровью, ноша, цвета магии как в HUD), шрифты HUD, вкладки капителью с кровавой чертой; шапка — общий арт (`sheet-header.webp`, дракон-мастер, бехолдер и мимик) с затемнением слева и снизу; ромбы с рунами вместо шестиугольников (`ability.png`, с владением спасброском — с рубином `ability-prof.png`, маленькие `score*.png`, `init.png`), рамка уровня с рубином (`level.png`), щит КБ из HUD, золотая звезда вдохновения (без вдохновения — тусклая), монеты из Gemini (`--currency-icon-url` на `i.currency.<pp…cp>`), под заголовками таблиц — железный разделитель с рубином (`border-image`, рубин и остриё не растягиваются).
+- Картинки темы — переменные `--khvor-sheet-*` на `<html>` с адресом от корня (`setSheetImageVars()`, `foundry.utils.getRoute`): относительный `url()` в CSS-переменной Chromium считает от файла стилей, где её подставили (стили Tidy), — с путями `../assets` значки пропадали.
+- Ромб характеристики крупнее блока Tidy: рисуем его слоем `::before` (4.75rem, по центру числа), фон самого блока убран; числа значений — Alegreya Sans (у Cormorant цифры старостильные, «20» как «2o»).
+- Превью без Foundry: `outerHTML` окна листа (снимок Мерика — в загрузках сессии) + `main.css` Tidy из релиза + Font Awesome Free + небольшая замена ядра Foundry (`flexrow/flexcol/hidden`, окно приложения) + наши `hud.css`/`sheet.css`, переменные `--khvor-sheet-*` с `file://`; Playwright, вкладки переключаются классом `active` на `.tidy-tab`. Совпадает с листом в Foundry.
+- Дальше: сфера ПЗ вместо полоски (разметка `.actor-vitals .meter.progress.hit-points`), перевод подписей Tidy, которые остались по-английски (Character, Journal, Skills & Traits), лист NPC и предметов.
 
 ## Дальше
 

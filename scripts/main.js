@@ -515,6 +515,40 @@ function effectsRow(actor) {
   };
 }
 
+/* ---------- Картинки темы листа Tidy ---------- */
+
+/** Картинки темы листа: имя переменной → файл в assets. */
+const SHEET_IMAGES = {
+  header: "sheet/sheet-header.webp",
+  ability: "sheet/ability.png",
+  "ability-prof": "sheet/ability-prof.png",
+  score: "sheet/score.png",
+  "score-prof": "sheet/score-prof.png",
+  init: "sheet/init.png",
+  level: "sheet/level.png",
+  inspiration: "sheet/inspiration.png",
+  shield: "ac-shield.png",
+  divider: "sheet/section-divider.png",
+  "coin-pp": "sheet/coin-pp.png",
+  "coin-gp": "sheet/coin-gp.png",
+  "coin-ep": "sheet/coin-ep.png",
+  "coin-sp": "sheet/coin-sp.png",
+  "coin-cp": "sheet/coin-cp.png"
+};
+
+/**
+ * Пути к картинкам темы — переменные --khvor-sheet-* на <html>, полным адресом от корня сервера.
+ * Относительный url() в CSS-переменной браузер считает от файла стилей, где переменную подставили
+ * (у нас это стили Tidy), а не от sheet.css; полный адрес работает откуда угодно (getRoute учитывает
+ * префикс адреса сервера, если он задан).
+ */
+function setSheetImageVars() {
+  const route = foundry.utils.getRoute ?? globalThis.getRoute ?? ((p) => `/${p}`);
+  for (const [key, file] of Object.entries(SHEET_IMAGES)) {
+    document.documentElement.style.setProperty(`--khvor-sheet-${key}`, `url("${route(`modules/${MODULE_ID}/assets/${file}`)}")`);
+  }
+}
+
 /* ---------- Правка ПЗ (двойной клик по сфере) ---------- */
 
 /**
@@ -1765,6 +1799,7 @@ Hooks.once("init", () => {
     onChange: (value) => document.body.classList.toggle("khvor-sheet-theme", value)
   });
   document.body.classList.toggle("khvor-sheet-theme", game.settings.get(MODULE_ID, "sheetTheme"));
+  setSheetImageVars();
 
   // Горячие клавиши 1–0: плитки текущей страницы HUD. Приоритет выше обычного, поэтому, пока HUD открыт
   // и плитка с этой цифрой есть, макрос с той же клавиши не запускается; иначе клавиша уходит Foundry.

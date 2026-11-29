@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 152">
-<defs><radialGradient id="s" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fff4d6"/><stop offset=".5" stop-color="#ffd98a"/><stop offset="1" stop-color="#a8762a"/></radialGradient>
-<radialGradient id="h" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>
-<polygon points="76.0,11.1 93.0,54.6 139.6,57.3 103.5,86.9 115.3,132.1 76.0,106.9 36.7,132.1 48.5,86.9 12.4,57.3 59.0,54.6" fill="#0c0b0e" stroke="#0c0b0e" stroke-width="10.6" stroke-linejoin="round"/>
-<polygon points="76.0,11.1 93.0,54.6 139.6,57.3 103.5,86.9 115.3,132.1 76.0,106.9 36.7,132.1 48.5,86.9 12.4,57.3 59.0,54.6" fill="url(#s)" stroke="#3a2a10" stroke-width="1.5" stroke-linejoin="round"/>
-</svg>

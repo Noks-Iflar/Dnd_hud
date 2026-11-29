@@ -136,39 +136,85 @@ body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) :is(.them
 }
 
 /* ---------- Фон листа и шапка ---------- */
+/* Картинки темы — переменные --khvor-sheet-* с полным адресом (ставит main.js, setSheetImageVars):
+   относительный url() внутри переменной браузер считал бы от файла стилей Tidy. */
 body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme).actor {
   /* Под шапкой и телом листа — почти чёрный холст вместо цвета акцента Tidy */
   --t5e-sheet-background: #0c0b0e;
   --t5e-actor-body-background-image: none;
   --t5e-actor-body-background-color: #0c0b0e;
 }
-/* Картинка шапки Tidy (баннер): без обесцвечивания, приглушена и уходит в темноту слева и снизу.
-   Свой арт шапки появится, когда будет готов sheet-header (промпт — в документе промптов). */
+/* Шапка — общий арт Хвора (дракон-мастер, бехолдер и мимик за игрой) на всех листах.
+   Слева и снизу уходит в темноту: там портрет, имя и характеристики. */
 body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme).actor:not(.theme-parchment)::before {
-  filter: saturate(0.6) brightness(0.55);
+  background-image:
+    linear-gradient(90deg, rgba(12, 11, 14, 0.94) 0%, rgba(12, 11, 14, 0.78) 24%, rgba(12, 11, 14, 0.35) 52%, rgba(12, 11, 14, 0.12) 78%, rgba(12, 11, 14, 0.2) 100%),
+    var(--khvor-sheet-header);
+  background-size: cover;
+  background-position: center 46%;
+  filter: none;
   mix-blend-mode: normal;
   opacity: 1;
-  -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+}
+/* Текст шапки поверх арта: тень, чтобы читался на светлых местах картинки */
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme).actor .sheet-header {
+  --t5e-header-text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, 0.8);
 }
 
-/* ---------- Значки: ромбы вместо шестиугольников, щит КБ из HUD ---------- */
+/* ---------- Значки: железные ромбы с рунами, рамка уровня с рубином, щит КБ из HUD ---------- */
 body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme).actor .sheet-header,
 body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme).actor .sheet-header :is(.theme-dark, .theme-light) {
-  --t5e-ability-image: url("../assets/sheet/ability.svg");
-  --t5e-ability-proficient-image: url("../assets/sheet/ability-prof.svg");
-  --t5e-score-image: url("../assets/sheet/score.svg");
-  --t5e-score-image-hover: url("../assets/sheet/score-hover.svg");
-  --t5e-score-proficient-image: url("../assets/sheet/score-prof.svg");
-  --t5e-score-proficient-image-hover: url("../assets/sheet/score-prof-hover.svg");
-  --t5e-initiative-image: url("../assets/sheet/init.svg");
-  --t5e-level-image: url("../assets/sheet/level.svg");
-  --t5e-inspiration-image-single: url("../assets/sheet/inspiration-single.svg");
-  --t5e-inspiration-image-stacked: url("../assets/sheet/inspiration-stacked.svg");
+  --t5e-ability-image: var(--khvor-sheet-ability);
+  --t5e-ability-proficient-image: var(--khvor-sheet-ability-prof);
+  --t5e-score-image: var(--khvor-sheet-score);
+  --t5e-score-image-hover: var(--khvor-sheet-score);
+  --t5e-score-proficient-image: var(--khvor-sheet-score-prof);
+  --t5e-score-proficient-image-hover: var(--khvor-sheet-score-prof);
+  --t5e-initiative-image: var(--khvor-sheet-init);
+  --t5e-level-image: var(--khvor-sheet-level);
+  --t5e-inspiration-image-single: var(--khvor-sheet-inspiration);
+  --t5e-inspiration-image-stacked: var(--khvor-sheet-inspiration);
 }
 /* Щит КБ: Tidy задаёт картинку прямо на .shield, поэтому и подменяем там же */
 body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme).actor .shield {
-  --t5e-shield-image: url("../assets/ac-shield.png");
+  --t5e-shield-image: var(--khvor-sheet-shield);
+}
+
+/* ---------- Монеты ---------- */
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) :is(i, span).currency { border-radius: 2px; }
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) :is(i, span).currency.pp { --currency-icon-url: var(--khvor-sheet-coin-pp); }
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) :is(i, span).currency.gp { --currency-icon-url: var(--khvor-sheet-coin-gp); }
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) :is(i, span).currency.ep { --currency-icon-url: var(--khvor-sheet-coin-ep); }
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) :is(i, span).currency.sp { --currency-icon-url: var(--khvor-sheet-coin-sp); }
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) :is(i, span).currency.cp { --currency-icon-url: var(--khvor-sheet-coin-cp); }
+
+/* ---------- Заголовки таблиц: тёмная полоса и железный разделитель с рубином под ней ---------- */
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) .tidy-table-header-row {
+  position: relative;
+  margin-bottom: 0.5rem;
+}
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) .tidy-table-header-row::after {
+  content: "";
+  position: absolute;
+  left: -0.25rem;
+  right: 0;
+  bottom: -0.5rem;
+  height: 0.75rem;
+  border-style: solid;
+  border-width: 0 2.5rem 0 0.9rem;
+  /* разделитель 640×54: слева рубин (не растягивается), справа остриё, середина тянется */
+  border-image-source: var(--khvor-sheet-divider);
+  border-image-slice: 0 170 0 64 fill;
+  border-image-repeat: stretch;
+  pointer-events: none;
+}
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) .tidy-table-header-row h3 {
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 /* ---------- Вкладки: кровавый мазок под активной, подписи капителью ---------- */
@@ -187,4 +233,55 @@ body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) .sheet-he
   font-family: "Cormorant Garamond", serif;
   font-weight: 700;
   letter-spacing: 0.01em;
+}
+
+/* ---------- Характеристики: ромб крупнее блока, сдвинут на число; подпись — над числом ---------- */
+/* Фон блока Tidy обрезается по его границам, поэтому ромб рисуем отдельным слоем ::before поверх края. */
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) .ability .ability-bonus-container {
+  background: none;
+  position: relative;
+  isolation: isolate;
+}
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) .ability .ability-bonus-container::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 4.75rem;
+  height: 4.75rem;
+  transform: translate(-50%, -50%);
+  background: var(--t5e-ability-image) center / contain no-repeat;
+  z-index: -1;
+  pointer-events: none;
+}
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) .ability:is(.has-proficiency) .ability-bonus-container::before,
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) .ability .ability-bonus-container.proficient::before {
+  background-image: var(--t5e-ability-proficient-image);
+}
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) .ability .ability-abbr {
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+}
+/* Значение характеристики под ромбом: маленький ромб чуть крупнее, число — прописными цифрами */
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) .ability .ability-score {
+  width: 2.125rem;
+  height: 2.125rem;
+}
+/* Число — Alegreya Sans: у Cormorant цифры «старостильные» (20 выглядит как «2o») */
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) .ability .ability-score .font-title-small {
+  font-family: "Alegreya Sans", sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+/* ---------- Вдохновение: золотая звезда, без вдохновения — тусклая ---------- */
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) .inspiration-badge .inspiration.single::before {
+  display: none;
+}
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) .inspiration-badge .inspiration:not(.inspired) {
+  filter: grayscale(1) brightness(0.55);
+  opacity: 0.7;
+}
+body.khvor-sheet-theme .tidy5e-sheet:is(.quadrone, #khvor-sheet-theme) .inspiration-badge .inspiration.inspired {
+  filter: drop-shadow(0 0 0.375rem rgba(255, 217, 138, 0.8));
 }
