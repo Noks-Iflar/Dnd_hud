@@ -20,10 +20,20 @@
       "hideChatInput": {
         "name": "Прятать поле ввода чата над сценой",
         "hint": "Пока HUD открыт, поле ввода чата, лоток кубиков и кнопки режима броска над сценой (когда открыта не вкладка чата) прячутся. Во вкладке «Чат» поле остаётся."
+      },
+      "sheetTheme": {
+        "name": "Листы Tidy 5e в стиле Хвора",
+        "hint": "Тёмная палитра, шрифты и рамки HUD на листах персонажей, NPC и предметов модуля Tidy 5e Sheets (новый вид листа)."
       }
     },
     "Status": {
       "khvor": "Хвор"
     }
-  }
+  },
+  "TIDY5E.SETTINGS.World.Tab.Character": "Персонаж",
+  "TIDY5E.TAB.Name.Journal": "Журнал",
+  "TIDY5E.CHARACTER.Sidebar.SkillsAndTraits": "Навыки и черты",
+  "TIDY5E.CHARACTER.Traits.Title": "Черты персонажа",
+  "TIDY5E.COMMON.Search.Label": "Поиск",
+  "TIDY5E.ACTOR.Favorites.Empty": "Правый клик → «В избранное» или перетащите сюда что угодно с листа для быстрого доступа."
 }

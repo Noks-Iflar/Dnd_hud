@@ -20,6 +20,10 @@
       "hideChatInput": {
         "name": "Hide the floating chat input",
         "hint": "While the HUD is open, the chat input, dice tray and roll mode buttons shown over the scene (when another sidebar tab is active) are hidden. The Chat tab keeps its input."
+      },
+      "sheetTheme": {
+        "name": "Khvor style for Tidy 5e sheets",
+        "hint": "Dark palette, fonts and frames of the HUD on Tidy 5e Sheets character, NPC and item sheets (the new sheet layout)."
       }
     },
     "Status": {

@@ -515,6 +515,40 @@ function effectsRow(actor) {
   };
 }
 
+/* ---------- Картинки темы листа Tidy ---------- */
+
+/** Картинки темы листа: имя переменной → файл в assets. */
+const SHEET_IMAGES = {
+  header: "sheet/sheet-header.webp",
+  ability: "sheet/ability.png",
+  "ability-prof": "sheet/ability-prof.png",
+  score: "sheet/score.png",
+  "score-prof": "sheet/score-prof.png",
+  init: "sheet/init.png",
+  level: "sheet/level.png",
+  inspiration: "sheet/inspiration.png",
+  shield: "ac-shield.png",
+  divider: "sheet/section-divider.png",
+  "coin-pp": "sheet/coin-pp.png",
+  "coin-gp": "sheet/coin-gp.png",
+  "coin-ep": "sheet/coin-ep.png",
+  "coin-sp": "sheet/coin-sp.png",
+  "coin-cp": "sheet/coin-cp.png"
+};
+
+/**
+ * Пути к картинкам темы — переменные --khvor-sheet-* на <html>, полным адресом от корня сервера.
+ * Относительный url() в CSS-переменной браузер считает от файла стилей, где переменную подставили
+ * (у нас это стили Tidy), а не от sheet.css; полный адрес работает откуда угодно (getRoute учитывает
+ * префикс адреса сервера, если он задан).
+ */
+function setSheetImageVars() {
+  const route = foundry.utils.getRoute ?? globalThis.getRoute ?? ((p) => `/${p}`);
+  for (const [key, file] of Object.entries(SHEET_IMAGES)) {
+    document.documentElement.style.setProperty(`--khvor-sheet-${key}`, `url("${route(`modules/${MODULE_ID}/assets/${file}`)}")`);
+  }
+}
+
 /* ---------- Правка ПЗ (двойной клик по сфере) ---------- */
 
 /**
@@ -883,6 +917,7 @@ class KhvorHud extends HandlebarsApplicationMixin(ApplicationV2) {
       prevPage: KhvorHud.#prevPage,
       nextPage: KhvorHud.#nextPage,
       toggleRows: KhvorHud.#toggleRows,
+      toggleFold: KhvorHud.#toggleFold,
       shortRest: KhvorHud.#shortRest,
       longRest: KhvorHud.#longRest
     }
@@ -934,6 +969,7 @@ class KhvorHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const movement = attr.movement ?? {};
     const spellDC = attr.spellcasting ? attr.spell?.dc : null;
     const rollMode = game.settings.get(MODULE_ID, "rollMode");
+    const fold = game.settings.get(MODULE_ID, "hudFold");
 
     // Хвор: статус с id «khvor» или любой активный эффект, в названии которого есть «Хвор».
     const khvor = actor.statuses?.has("khvor")
@@ -984,8 +1020,10 @@ class KhvorHud extends HandlebarsApplicationMixin(ApplicationV2) {
       } : null,
       panel: abilities,
       inCombat: !!economy,
-      // Вне боя HUD свёрнут до портрета и сферы, раскрывается при наведении (настройка collapseOutOfCombat).
-      collapsed: !economy && game.settings.get(MODULE_ID, "collapseOutOfCombat"),
+      // Стрелка (настройка hudFold): «folded» — HUD скрыт до портрета и сферы, «open» — раскрыт;
+      // пусто — как обычно: вне боя свёрнут и раскрывается при наведении (настройка collapseOutOfCombat).
+      folded: fold === "folded",
+      collapsed: fold === "" && !economy && game.settings.get(MODULE_ID, "collapseOutOfCombat"),
       effects: effectsRow(actor),
       legact: resourceGems(sys.resources?.legact),
       legres: resourceGems(sys.resources?.legres),
@@ -1135,7 +1173,7 @@ class KhvorHud extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   #fitColumns(context) {
     const panel = context.panel;
-    if (!panel?.columns) return;
+    if (!panel?.columns || context.folded) return; // скрытый HUD не мерим: панель способностей не видна
     // Свёрнутые панели невидимы, но место занимают — мерить можно и так.
     const slack = freeAreaRight() - 16 - this.element.getBoundingClientRect().right;
     let target = panel.columns;
@@ -1269,6 +1307,7 @@ class KhvorHud extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   useHotkey(key, event) {
     if (!this.actor || !this.rendered) return false;
+    if (this.element.querySelector(".kh-root.is-folded")) return false; // HUD скрыт — клавиша уходит Foundry
     const tile = this.element.querySelector(`.kh-tile[data-hotkey="${key}"]`);
     if (!tile) return false;
     this.useAbility(tile.dataset.itemId, tile.dataset.activityId, event);
@@ -1447,6 +1486,13 @@ class KhvorHud extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Одна или две строки плиток; выбор запоминается в настройках клиента. */
+  /** Стрелка: скрыть HUD до портрета и сферы или раскрыть его. До начала или конца боя держится выбор игрока. */
+  static async #toggleFold() {
+    const folded = this.element.querySelector(".kh-root")?.classList.contains("is-folded");
+    await game.settings.set(MODULE_ID, "hudFold", folded ? "open" : "folded");
+    this.render();
+  }
+
   static async #toggleRows() {
     const tall = game.settings.get(MODULE_ID, "tallPanel");
     await game.settings.set(MODULE_ID, "tallPanel", !tall);
@@ -1744,6 +1790,14 @@ Hooks.once("init", () => {
     onChange: () => game.modules.get(MODULE_ID).api?.hud?.render()
   });
 
+  // Состояние стрелки HUD: "" — как обычно, "folded" — скрыт, "open" — раскрыт. Сбрасывается в начале и конце боя.
+  game.settings.register(MODULE_ID, "hudFold", {
+    scope: "client",
+    config: false,
+    type: String,
+    default: ""
+  });
+
   game.settings.register(MODULE_ID, "hideChatInput", {
     name: "KHVOR.Settings.hideChatInput.name",
     hint: "KHVOR.Settings.hideChatInput.hint",
@@ -1753,6 +1807,19 @@ Hooks.once("init", () => {
     default: true,
     onChange: (value) => document.body.classList.toggle("khvor-hide-chat-input", value)
   });
+
+  // Тема Хвора для листов Tidy 5e (styles/sheet.css): включается классом на body, у каждого игрока своя.
+  game.settings.register(MODULE_ID, "sheetTheme", {
+    name: "KHVOR.Settings.sheetTheme.name",
+    hint: "KHVOR.Settings.sheetTheme.hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: (value) => document.body.classList.toggle("khvor-sheet-theme", value)
+  });
+  document.body.classList.toggle("khvor-sheet-theme", game.settings.get(MODULE_ID, "sheetTheme"));
+  setSheetImageVars();
 
   // Горячие клавиши 1–0: плитки текущей страницы HUD. Приоритет выше обычного, поэтому, пока HUD открыт
   // и плитка с этой цифрой есть, макрос с той же клавиши не запускается; иначе клавиша уходит Foundry.
@@ -1853,6 +1920,12 @@ Hooks.once("ready", () => {
     const type = activity?.activation?.type;
     if (actor && ECONOMY_KEYS.includes(type)) spendEconomy(actor, type);
   });
+  // Начало и конец боя возвращают стрелке обычное поведение: в бою HUD раскрыт, вне боя — свёрнут.
+  const resetFold = () => {
+    if (game.settings.get(MODULE_ID, "hudFold")) game.settings.set(MODULE_ID, "hudFold", "");
+  };
+  Hooks.on("combatStart", resetFold);
+  Hooks.on("deleteCombat", resetFold);
   Hooks.on("deleteCombat", (combat) => {
     if (!game.users.activeGM?.isSelf) return;
     clearCombatEffects(combat);
