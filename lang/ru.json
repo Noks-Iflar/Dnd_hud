@@ -29,5 +29,11 @@
     "Status": {
       "khvor": "Хвор"
     }
-  }
+  },
+  "TIDY5E.SETTINGS.World.Tab.Character": "Персонаж",
+  "TIDY5E.TAB.Name.Journal": "Журнал",
+  "TIDY5E.CHARACTER.Sidebar.SkillsAndTraits": "Навыки и черты",
+  "TIDY5E.CHARACTER.Traits.Title": "Черты персонажа",
+  "TIDY5E.COMMON.Search.Label": "Поиск",
+  "TIDY5E.ACTOR.Favorites.Empty": "Правый клик → «В избранное» или перетащите сюда что угодно с листа для быстрого доступа."
 }

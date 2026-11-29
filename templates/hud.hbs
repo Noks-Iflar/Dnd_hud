@@ -1,4 +1,4 @@
-<div class="kh-root {{#if collapsed}}is-collapsed{{/if}}" lang="ru">
+<div class="kh-root {{#if collapsed}}is-collapsed{{/if}} {{#if folded}}is-folded{{/if}}" lang="ru">
 {{#if actor}}
   <div class="kh-left">
 
@@ -244,5 +244,9 @@
     </button>
     {{/if}}
   </div>
+  {{!-- Стрелка: скрыть HUD до портрета и сферы или раскрыть его --}}
+  <button type="button" class="kh-fold" data-action="toggleFold" aria-expanded="{{#if folded}}false{{else}}true{{/if}}" aria-label="{{#if folded}}Показать HUD{{else}}Скрыть HUD{{/if}}" data-tooltip="{{#if folded}}Показать HUD{{else}}Скрыть HUD{{/if}}">
+    <i class="fa-solid {{#if folded}}fa-chevron-right{{else}}fa-chevron-left{{/if}}"></i>
+  </button>
 {{/if}}
 </div>
