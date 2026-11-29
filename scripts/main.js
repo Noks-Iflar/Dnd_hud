@@ -1020,10 +1020,9 @@ class KhvorHud extends HandlebarsApplicationMixin(ApplicationV2) {
       } : null,
       panel: abilities,
       inCombat: !!economy,
-      // Стрелка (настройка hudFold): «folded» — HUD скрыт до портрета и сферы, «open» — раскрыт;
-      // пусто — как обычно: вне боя свёрнут и раскрывается при наведении (настройка collapseOutOfCombat).
-      folded: fold === "folded",
-      collapsed: fold === "" && !economy && game.settings.get(MODULE_ID, "collapseOutOfCombat"),
+      // HUD скрыт до портрета и сферы — стрелкой (настройка hudFold: «folded» / «open»), а пока стрелку
+      // не трогали — вне боя, если включена настройка collapseOutOfCombat. Наведение мыши ничего не раскрывает.
+      folded: fold === "folded" || (fold === "" && !economy && game.settings.get(MODULE_ID, "collapseOutOfCombat")),
       effects: effectsRow(actor),
       legact: resourceGems(sys.resources?.legact),
       legres: resourceGems(sys.resources?.legres),
