@@ -1088,6 +1088,12 @@ body.khvor-hud-active.khvor-hide-players #players { display: none; }
 .kh-root.is-collapsed:not(:hover) .kh-effects { visibility: visible; pointer-events: auto; }
 
 /* Поле ввода чата над сценой (когда открыта не вкладка «Чат») прячется, пока открыт HUD */
+/* Всплывающие сообщения чата поверх HUD (если у #interface нет своего z-index — см. #belowChatPopups) */
+body.khvor-hud-active.khvor-chat-above #chat-notifications {
+  position: relative;
+  z-index: 61;
+}
+
 body.khvor-hud-active.khvor-hide-chat-input #chat-notifications > #chat-message,
 body.khvor-hud-active.khvor-hide-chat-input #chat-notifications > .dice-tray,
 body.khvor-hud-active.khvor-hide-chat-input #chat-notifications > #chat-controls {
@@ -1096,9 +1102,7 @@ body.khvor-hud-active.khvor-hide-chat-input #chat-notifications > #chat-controls
 
 /* Чувства — мелкая строка внизу столбца цифр левой панели */
 .kh-senses {
-  display: block;
   max-width: 100%;
-  cursor: help;
   font-size: 11px;
   line-height: 1.2;
   color: var(--kh-muted);

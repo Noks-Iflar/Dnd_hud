@@ -523,7 +523,7 @@ const SENSES_SHORT = { darkvision: "т. зрение", blindsight: "слеп. з
 /**
  * Чувства актёра: ненулевые дальности из attributes.senses.ranges (в Foundry уже посчитаны — например,
  * тёмное зрение от расы) и особые чувства (senses.special). В панели — только тёмное зрение,
- * полный список — по Shift + клик (`all`). null — чувств нет.
+ * полный список — в подсказке при наведении (`hint`). null — чувств нет.
  */
 function sensesLine(senses) {
   if (!senses) return null;
@@ -537,19 +537,12 @@ function sensesLine(senses) {
     const label = CONFIG.DND5E?.senses?.[key]?.label ?? CONFIG.DND5E?.senses?.[key];
     const line = `${typeof label === "string" ? label : short} ${range} ${units}`;
     full.push(line);
-    if (key === "darkvision") dark = { text: `${short} ${range}`, hint: line };
+    if (key === "darkvision") dark = { text: `${short} ${range}` };
   }
   if (senses.special) full.push(senses.special);
   if (!full.length) return null;
-  const more = full.length > (dark ? 1 : 0);
-  const shiftHint = "Shift + клик — все чувства";
-  return {
-    // Нет тёмного зрения, но есть другие чувства — в панели подпись «чувства», список по Shift + клик.
-    text: dark?.text ?? null,
-    units,
-    hint: dark ? (more ? `${dark.hint}. ${shiftHint}` : dark.hint) : shiftHint,
-    all: full.join(", ")
-  };
+  // Нет тёмного зрения, но есть другие чувства — в панели подпись «чувства».
+  return { text: dark?.text ?? null, units, hint: full.join(", ") };
 }
 
 /* ---------- Кости хитов (у кнопки короткого отдыха) ---------- */
@@ -835,7 +828,6 @@ class KhvorHud extends HandlebarsApplicationMixin(ApplicationV2) {
       endTurn: KhvorHud.#endTurn,
       rollInitiative: KhvorHud.#rollInitiative,
       openSkills: KhvorHud.#openSkills,
-      showSenses: KhvorHud.#showSenses,
       setRollMode: KhvorHud.#setRollMode,
       useAbility: KhvorHud.#useAbility,
       basicAction: KhvorHud.#basicAction,
@@ -973,8 +965,26 @@ class KhvorHud extends HandlebarsApplicationMixin(ApplicationV2) {
 
     this.#bindTooltips();
     this.#bindContextMenus();
+    this.#belowChatPopups();
     this.#alignHeights();
     this.#fitColumns(context);
+  }
+
+  /**
+   * Всплывающие сообщения чата (#chat-notifications) должны быть поверх HUD.
+   * Если интерфейс Foundry (#interface) — свой слой с z-index, ставим HUD на ступень ниже него;
+   * иначе поднимаем сам блок сообщений над HUD (класс на body, правило в hud.css).
+   */
+  #belowChatPopups() {
+    const ui = document.getElementById("interface");
+    const z = ui ? parseInt(getComputedStyle(ui).zIndex) : NaN;
+    if (Number.isFinite(z)) {
+      this.element.style.zIndex = String(Math.max(0, z - 1));
+      document.body.classList.remove("khvor-chat-above");
+    } else {
+      this.element.style.zIndex = "";
+      document.body.classList.add("khvor-chat-above");
+    }
   }
 
   /** Левая панель, средняя и правый блок — одной высоты (по самой высокой): ровный верхний край HUD. */
@@ -1364,19 +1374,6 @@ class KhvorHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const actor = this.actor;
     if (!actor?.isOwner) return;
     return actor.rollDeathSave({ event });
-  }
-
-  /**
-   * Shift + клик по строке чувств — подсказка со всеми чувствами. Подменяем data-tooltip до ухода мыши:
-   * иначе отложенная подсказка Foundry при наведении вернёт короткий текст.
-   */
-  static #showSenses(event, target) {
-    const all = target.dataset.all;
-    if (!event.shiftKey || !all || !game.tooltip) return;
-    const hint = target.dataset.tooltip;
-    target.dataset.tooltip = all;
-    game.tooltip.activate(target);
-    target.addEventListener("pointerleave", () => { target.dataset.tooltip = hint; }, { once: true });
   }
 
   /** Кнопка «Навыки»: открыть или закрыть панель «Проверки и навыки». */

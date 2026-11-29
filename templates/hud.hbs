@@ -93,8 +93,8 @@
           <span class="kh-stat-label">иниц.</span>
         </div>
         {{#if senses}}
-        {{!-- Чувства: в панели только тёмное зрение, Shift + клик — подсказка со всеми чувствами --}}
-        <button type="button" class="kh-senses" data-action="showSenses" data-all="{{senses.all}}" data-tooltip="{{senses.hint}}" aria-label="Чувства: {{senses.all}}">{{#if senses.text}}{{senses.text}} <small>{{senses.units}}</small>{{else}}чувства{{/if}}</button>
+        {{!-- Чувства: в панели только тёмное зрение, все чувства — в подсказке при наведении --}}
+        <div class="kh-senses" data-tooltip="{{senses.hint}}">{{#if senses.text}}{{senses.text}} <small>{{senses.units}}</small>{{else}}чувства{{/if}}</div>
         {{/if}}
         {{#if legres}}
         {{!-- Легендарное сопротивление NPC: горит — есть; клик по горящему — использовать, по пустому — вернуть --}}
